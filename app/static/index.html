@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Havers Analysis 3.0 · Histomorfometría cortical del fémur</title>
+<link rel="stylesheet" href="static/styles.css?v=9">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>
+    <div><strong>Havers Analysis</strong><span>3.0 · histomorfometría cortical</span></div>
+  </div>
+  <nav id="sampleTabs" class="sample-tabs" aria-label="Muestras"></nav>
+  <div class="topbar-right">
+    <a id="authorLink" class="author" href="https://joanblanchjimenez.com/proyectos/havers-analysis" hidden>Joan Blanch Jiménez · TFG ELISAVA</a>
+    <span id="modeBadge" class="badge"></span>
+    <button id="btnAnalyze" class="btn primary" hidden>+ Analizar muestra</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="viewer-wrap">
+    <div id="viewer" class="viewer"></div>
+    <canvas id="overlay" class="overlay"></canvas>
+
+    <div class="float layers" id="layersPanel">
+      <div class="float-title">Capas <button type="button" id="btnLayersToggle" aria-expanded="true">Ocultar</button></div>
+      <div class="seg" role="radiogroup" aria-label="Mapa">
+        <label><input type="radio" name="map" value="none" checked><span>Imagen</span></label>
+        <label><input type="radio" name="map" value="density"><span>Densidad</span></label>
+        <label><input type="radio" name="map" value="porosity"><span>Porosidad</span></label>
+        <label><input type="radio" name="map" value="rel_modulus"><span>Rigidez</span></label>
+        <label><input type="radio" name="map" value="bending_strain"><span>Flexión</span></label>
+      </div>
+      <label class="row"><input type="checkbox" id="chkCanals" checked> Canales</label>
+      <label class="row sub">Color por
+        <select id="canalColor">
+          <option value="zone">zona radial</option>
+          <option value="d">diámetro</option>
+          <option value="conf">confianza del modelo</option>
+        </select>
+      </label>
+      <label class="row"><input type="checkbox" id="chkMasks" checked> Bordes corteza / médula</label>
+      <label class="row"><input type="checkbox" id="chkPores"> Huecos por color <em>experimental</em></label>
+      <label class="row"><input type="checkbox" id="chkMech"> Eje de flexión crítico</label>
+      <label class="row sub">Opacidad <input type="range" id="opacity" min="0.2" max="1" step="0.05" value="0.7"></label>
+      <button id="btnHome" class="btn ghost small">Ver la sección entera</button>
+      <button id="btnEdit" class="btn ghost small" hidden>Corregir corteza a mano</button>
+    </div>
+
+    <div class="float editbar" id="editBar" hidden>
+      <strong>Corrigiendo la corteza</strong>
+      <div class="seg small">
+        <label><input type="radio" name="brush" value="add" checked><span>Añadir</span></label>
+        <label><input type="radio" name="brush" value="erase"><span>Quitar</span></label>
+      </div>
+      <label>Pincel <input type="range" id="brushSize" min="100" max="3000" step="50" value="600"> <span id="brushLabel"></span></label>
+      <span class="hint">Arrastra para pintar · rueda para zoom · espacio + arrastrar para mover</span>
+      <button id="btnEditSave" class="btn primary small">Guardar y recalcular</button>
+      <button id="btnEditReset" class="btn ghost small">Volver a automática</button>
+      <button id="btnEditCancel" class="btn ghost small">Cancelar</button>
+    </div>
+
+    <div class="float legend" id="legend" hidden></div>
+    <div class="float readout" id="readout"></div>
+    <div class="scalebar" id="scalebar"><div class="bar"></div><span></span></div>
+    <div class="float canal-card" id="canalCard" hidden></div>
+    <div class="loading" id="loading">Cargando…</div>
+    <div class="welcome" id="welcome" hidden>
+      <div class="welcome-card">
+        <div class="eyebrow">Demo interactiva · Havers Analysis 3.0</div>
+        <h1>Cortes de fémur humano, canal a canal</h1>
+        <p>Cada imagen es un mosaico de microscopía de una sección completa de fémur: unos 14.000 × 13.000 píxeles a 1,5 µm por píxel. Una IA detecta los canales de Havers, otra dibuja su contorno, y a partir de ahí se miden la densidad, la porosidad y la rigidez de la sección.</p>
+        <ul>
+          <li><b>Rueda del ratón</b> (o pellizca en el móvil) para acercarte hasta ver cada canal; toca uno para ver sus medidas.</li>
+          <li><b>Capas</b> para ver mapas de densidad, porosidad, rigidez y deformación.</li>
+          <li>En el panel de medidas: los resultados, la mecánica, la comparación entre muestras y un generador de distribuciones para Grasshopper.</li>
+        </ul>
+        <button class="btn primary" id="welcomeGo">Explorar</button>
+        <p class="fine">Trabajo de Fin de Grado de Joan Blanch Jiménez (ELISAVA, 2025), proyecto Phygital Human Bone. Versión 3.0 ampliada con Claude.</p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="summary" class="active">Resumen</button>
+      <button role="tab" data-tab="zones">Zonas</button>
+      <button role="tab" data-tab="mech">Mecánica</button>
+      <button role="tab" data-tab="compare">Comparar</button>
+      <button role="tab" data-tab="gen">Generador</button>
+      <button role="tab" data-tab="method">Método</button>
+    </div>
+    <div class="tab-body" id="tab-summary"></div>
+    <div class="tab-body" id="tab-zones" hidden></div>
+    <div class="tab-body" id="tab-mech" hidden></div>
+    <div class="tab-body" id="tab-compare" hidden></div>
+    <div class="tab-body" id="tab-gen" hidden></div>
+    <div class="tab-body" id="tab-method" hidden></div>
+  </aside>
+</main>
+
+<dialog id="dlgAnalyze" class="dialog">
+  <form method="dialog" id="formAnalyze">
+    <h2>Analizar una muestra nueva</h2>
+    <p class="muted">Mosaico histológico de una sección transversal de fémur (JPG, PNG o TIF). Si es un TIF exportado con ImageJ, la escala se lee sola.</p>
+    <label>Imagen <input type="file" name="file" accept=".jpg,.jpeg,.png,.tif,.tiff" required></label>
+    <label>Nombre <input type="text" name="name" placeholder="p. ej. AH8" required maxlength="40"></label>
+    <label>Escala (µm por píxel) <input type="number" name="um_per_px" step="0.0001" min="0.05" max="50" placeholder="1.5151 (por defecto)"></label>
+    <div class="job" id="jobLog" hidden></div>
+    <menu>
+      <button value="cancel" class="btn ghost">Cerrar</button>
+      <button id="btnAnalyzeGo" value="default" class="btn primary">Analizar</button>
+    </menu>
+  </form>
+</dialog>
+
+<div id="tooltip" class="tooltip" role="status" hidden></div>
+
+<script src="static/vendor/openseadragon.min.js"></script>
+<script src="static/charts.js?v=9"></script>
+<script src="static/generator.js?v=9"></script>
+<script src="static/app.js?v=9"></script>
+</body>
+</html>

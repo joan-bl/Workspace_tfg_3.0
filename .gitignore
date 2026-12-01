@@ -1,0 +1,14 @@
+# Entorno virtual (se recrea con requirements.txt)
+.venv/
+# Datos pesados y resultados regenerables
+data/
+outputs/
+demo/
+legacy_2.0/data/
+legacy_2.0/docs/
+# Pesos de los modelos (YOLO del TFG y SAM, que se descarga solo)
+models/*.pt
+# Notas internas de trabajo
+CLAUDE.md
+__pycache__/
+*.log
