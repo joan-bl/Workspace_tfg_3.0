@@ -180,3 +180,17 @@ La misma interfaz funciona **sin servidor** (modo demo): pensada para la demo de
   mapas a resolución completa. La pestaña Comparar incluye las 7 muestras.
 - Tamaño: 44,6 MB en 907 archivos (~14–16 MB por muestra).
 - Probar en local: `.venv\Scripts\python.exe -m http.server 8766 --directory demo` → http://127.0.0.1:8766
+
+---
+
+## Fase 4 — Publicación (01/12/2026)
+
+- Repositorio público **github.com/joan-bl/Workspace_tfg_3.0** con el código, la app y la documentación.
+  No incluye los mosaicos, los resultados ni los pesos de los modelos. El repositorio 2.0 queda **archivado**
+  (solo lectura, sigue visible).
+- Demo publicada en **https://joanblanchjimenez.com/demos/havers/** (copia de `demo/` en `public/demos/havers/` de la web).
+- Portfolio:
+  - Primera pieza de «Varios», una casilla grande que abre la demo. Con ella aparece la fila «Varios»
+    de la portada, que ya estaba diseñada.
+  - Botón «Ver demo interactiva» en la página de Havers Analysis.
+  - Dos campos opcionales nuevos en las plantillas: `enlace` (piezas) y `demo` (proyectos).
